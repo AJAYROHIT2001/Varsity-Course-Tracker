@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Varsity">
+<meta name="theme-color" content="#1a1a2e">
+<title>Zerodha Varsity Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f1a;
+    --bg2: #16162a;
+    --bg3: #1e1e35;
+    --bg4: #252540;
+    --text: #e8e8f0;
+    --text2: #9898b8;
+    --text3: #5a5a7a;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --accent: #7c6eff;
+    --accent2: #a89eff;
+    --green: #3dd68c;
+    --green2: #1a5c3a;
+    --green3: #0d2e1d;
+    --amber: #f5a623;
+    --amber2: #5c3d0a;
+    --amber3: #2e1e05;
+    --red: #ff6b6b;
+    --red2: #5c1a1a;
+    --blue: #60a5fa;
+    --blue2: #1a3a5c;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+
+  /* ── HEADER ── */
+  .app-header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 16px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--accent), #4facfe);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 600; color: white;
+  }
+  .logo-text { font-size: 16px; font-weight: 600; color: var(--text); }
+  .logo-sub { font-size: 10px; color: var(--text3); margin-top: 1px; }
+
+  .streak-pill {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--amber3);
+    border: 1px solid var(--amber2);
+    border-radius: 20px;
+    padding: 5px 12px;
+    cursor: pointer;
+  }
+  .streak-icon { font-size: 15px; line-height: 1; }
+  .streak-val { font-size: 15px; font-weight: 600; color: var(--amber); font-family: 'DM Mono', monospace; }
+  .streak-lbl { font-size: 10px; color: var(--amber); opacity: 0.7; }
+
+  /* ── PROGRESS BLOCK ── */
+  .progress-block {
+    background: var(--bg3);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin: 12px 16px;
+  }
+  .progress-top {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 8px;
+  }
+  .progress-label { font-size: 12px; color: var(--text3); }
+  .progress-pct { font-size: 28px; font-weight: 600; color: var(--text); font-family: 'DM Mono', monospace; }
+  .progress-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .prog-bar {
+    height: 8px; background: var(--bg4);
+    border-radius: 4px; overflow: hidden; margin-bottom: 12px;
+  }
+  .prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 4px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .stat-card {
+    background: var(--bg4); border-radius: var(--radius-sm);
+    padding: 10px 8px; text-align: center;
+  }
+  .stat-val { font-size: 18px; font-weight: 600; color: var(--text); font-family: 'DM Mono', monospace; }
+  .stat-lbl { font-size: 9px; color: var(--text3); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* ── TABS (category) ── */
+  .cat-scroll {
+    overflow-x: auto; display: flex; gap: 6px;
+    padding: 4px 16px 10px;
+    scrollbar-width: none;
+  }
+  .cat-scroll::-webkit-scrollbar { display: none; }
+  .cat-tab {
+    flex-shrink: 0; font-size: 12px; font-weight: 500;
+    padding: 5px 14px; border-radius: 20px;
+    border: 1px solid var(--border2);
+    background: transparent; color: var(--text2);
+    cursor: pointer; transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+  }
+  .cat-tab.active {
+    background: var(--accent); border-color: var(--accent);
+    color: white; font-weight: 600;
+  }
+
+  /* ── TOOLBAR ── */
+  .toolbar {
+    display: flex; gap: 8px; align-items: center;
+    padding: 0 16px 10px;
+    flex-wrap: wrap;
+  }
+  .search-wrap {
+    flex: 1; min-width: 160px;
+    position: relative;
+  }
+  .search-icon {
+    position: absolute; left: 10px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px; color: var(--text3); pointer-events: none;
+  }
+  .search-input {
+    width: 100%; padding: 8px 10px 8px 30px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 20px; color: var(--text);
+    font-size: 13px; font-family: 'DM Sans', sans-serif;
+    outline: none; transition: border-color 0.15s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--text3); }
+  .filter-row {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .filt-btn {
+    font-size: 11px; padding: 5px 12px; border-radius: 20px;
+    border: 1px solid var(--border2);
+    background: transparent; color: var(--text2);
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s; white-space: nowrap;
+  }
+  .filt-btn.active {
+    background: var(--bg4); border-color: var(--border2); color: var(--text);
+  }
+  .filt-btn.f-inprog.active { background: var(--amber3); border-color: var(--amber2); color: var(--amber); }
+  .filt-btn.f-done.active { background: var(--green3); border-color: var(--green2); color: var(--green); }
+  .filt-btn.f-notstarted.active { background: var(--red2); border-color: var(--red2); color: var(--red); }
+
+  /* ── UTILITY BUTTONS ── */
+  .util-row {
+    display: flex; gap: 8px; padding: 0 16px 12px;
+    justify-content: flex-end;
+  }
+  .util-btn {
+    font-size: 11px; padding: 5px 12px; border-radius: 8px;
+    border: 1px solid var(--border2); background: transparent;
+    color: var(--text2); cursor: pointer; font-family: 'DM Sans', sans-serif;
+  }
+  .util-btn:hover { background: var(--bg3); }
+  .util-btn.danger { border-color: var(--red2); color: var(--red); }
+  .util-btn.export-btn { border-color: var(--blue2); color: var(--blue); }
+  .util-btn.import-btn { border-color: var(--blue2); color: var(--blue); }
+
+  /* ── MODULE LIST ── */
+  .mod-list { padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
+
+  .mod-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .mod-card.expanded { border-color: var(--border2); }
+
+  .mod-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 13px 14px;
+    cursor: pointer; user-select: none;
+    -webkit-user-select: none;
+  }
+  .mod-header:active { background: var(--bg3); }
+
+  .mod-num {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; flex-shrink: 0;
+    background: var(--bg4); color: var(--text2);
+    border: 1px solid var(--border2);
+    transition: all 0.2s;
+  }
+  .mod-num.done { background: var(--green3); border-color: var(--green2); color: var(--green); }
+  .mod-num.partial { background: var(--amber3); border-color: var(--amber2); color: var(--amber); }
+
+  .mod-info { flex: 1; min-width: 0; }
+  .mod-title {
+    font-size: 13px; font-weight: 500; color: var(--text);
+    line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .mod-meta {
+    display: flex; align-items: center; gap: 7px; margin-top: 4px;
+  }
+  .mod-count { font-size: 11px; color: var(--text3); }
+  .mod-minibar {
+    flex: 1; max-width: 70px; height: 2px;
+    background: var(--bg4); border-radius: 1px; overflow: hidden;
+  }
+  .mod-minifill {
+    height: 100%; background: var(--green); border-radius: 1px; transition: width 0.4s;
+  }
+  .cat-badge {
+    font-size: 9px; font-weight: 500; padding: 2px 7px; border-radius: 8px;
+    text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;
+  }
+
+  .mod-right {
+    display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+  }
+  .note-btn {
+    width: 26px; height: 26px; border-radius: 8px;
+    border: 1px solid var(--border); background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 12px; color: var(--text3);
+    transition: all 0.15s;
+  }
+  .note-btn.has-note { background: var(--blue2); border-color: var(--blue); color: var(--blue); }
+  .mod-pct { font-size: 12px; font-weight: 600; font-family: 'DM Mono', monospace; min-width: 34px; text-align: right; }
+  .chevron { font-size: 10px; color: var(--text3); transition: transform 0.2s; }
+  .chevron.open { transform: rotate(180deg); }
+
+  /* ── MODULE BODY ── */
+  .mod-body {
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+  .mod-body.open { display: block; }
+
+  .mod-actions {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .act-btn {
+    font-size: 11px; padding: 4px 10px; border-radius: 6px;
+    border: 1px solid var(--border2); background: transparent;
+    color: var(--text2); cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .act-btn:active { background: var(--bg4); }
+  .mod-done-count { font-size: 11px; color: var(--text3); margin-left: auto; }
+
+  /* ── NOTE AREA ── */
+  .note-area { padding: 10px 14px; border-bottom: 1px solid var(--border); display: none; }
+  .note-area.open { display: block; }
+  .note-textarea {
+    width: 100%; padding: 8px 10px; font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); color: var(--text);
+    resize: vertical; min-height: 60px; outline: none;
+    transition: border-color 0.15s; line-height: 1.5;
+  }
+  .note-textarea:focus { border-color: var(--accent); }
+  .note-textarea::placeholder { color: var(--text3); }
+  .note-save-btn {
+    margin-top: 6px; font-size: 11px; padding: 5px 14px; border-radius: 6px;
+    background: var(--accent); border: none; color: white;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 500;
+  }
+
+  /* ── CHAPTER LIST ── */
+  .chapter-list { padding: 4px 6px 8px; }
+  .chapter-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px; border-radius: 8px; cursor: pointer;
+    transition: background 0.1s;
+  }
+  .chapter-item:active { background: var(--bg3); }
+  .chapter-item.hidden { display: none; }
+  .ch-checkbox {
+    width: 18px; height: 18px; border-radius: 5px;
+    border: 1.5px solid var(--border2); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 1px; transition: all 0.15s;
+    background: transparent;
+  }
+  .ch-checkbox.done {
+    background: var(--green); border-color: var(--green);
+  }
+  .ch-check-icon { font-size: 11px; color: white; font-weight: 700; display: none; }
+  .ch-checkbox.done .ch-check-icon { display: block; }
+  .ch-num { font-size: 11px; color: var(--text3); min-width: 20px; padding-top: 1px; flex-shrink: 0; }
+  .ch-name { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .ch-name.done { color: var(--text3); text-decoration: line-through; }
+
+  /* ── INNERWORTH SLIDER ── */
+  .inner-area { padding: 14px; }
+  .slider-label {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .slider-label span { font-size: 12px; color: var(--text2); }
+  .slider-val { font-size: 15px; font-weight: 600; color: var(--text); font-family: 'DM Mono', monospace; }
+  input[type=range] {
+    width: 100%; appearance: none; height: 6px;
+    background: var(--bg4); border-radius: 3px; outline: none;
+    margin: 6px 0 12px;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    appearance: none; width: 20px; height: 20px;
+    border-radius: 50%; background: var(--accent);
+    cursor: pointer; border: 2px solid var(--bg2);
+    box-shadow: 0 2px 8px rgba(124,110,255,0.4);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 20px; height: 20px;
+    border-radius: 50%; background: var(--accent);
+    cursor: pointer; border: 2px solid var(--bg2);
+  }
+  .inner-prog-bar { height: 6px; background: var(--bg4); border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
+  .inner-prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); border-radius: 3px; transition: width 0.4s; }
+  .inner-note-txt { font-size: 11px; color: var(--text3); line-height: 1.6; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text3); font-size: 14px; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--bg2); border-top: 1px solid var(--border);
+    padding: 10px 16px 20px;
+    display: flex; justify-content: space-around; gap: 8px;
+    z-index: 200;
+  }
+  .nav-btn {
+    flex: 1; padding: 8px 6px; border-radius: 10px;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--text2); cursor: pointer; font-family: 'DM Sans', sans-serif;
+    font-size: 11px; text-align: center; transition: all 0.15s;
+  }
+  .nav-btn svg { display: block; margin: 0 auto 3px; }
+  .nav-btn.active { background: var(--bg4); border-color: var(--accent); color: var(--accent); }
+  .nav-btn.danger-nav { border-color: var(--red2); color: var(--red); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+    background: var(--bg4); border: 1px solid var(--border2);
+    color: var(--text); font-size: 13px; padding: 10px 20px;
+    border-radius: 20px; z-index: 9999; opacity: 0;
+    transition: opacity 0.3s; white-space: nowrap;
+    box-shadow: var(--shadow); pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    z-index: 9000; display: flex; align-items: flex-end;
+    justify-content: center; display: none;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg2); border-radius: var(--radius) var(--radius) 0 0;
+    border: 1px solid var(--border2);
+    padding: 20px 20px 40px; width: 100%; max-width: 520px;
+  }
+  .modal-title { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+  .modal-text { font-size: 13px; color: var(--text2); margin-bottom: 16px; line-height: 1.6; }
+  .modal-actions { display: flex; gap: 10px; }
+  .modal-btn {
+    flex: 1; padding: 12px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border2); background: var(--bg4);
+    color: var(--text); font-size: 14px; font-weight: 500;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+  }
+  .modal-btn.confirm { background: var(--red); border-color: var(--red); color: white; }
+  .modal-btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+
+  /* ── EXPORT TEXTAREA ── */
+  .export-box {
+    width: 100%; padding: 10px; font-size: 11px; font-family: 'DM Mono', monospace;
+    background: var(--bg3); border: 1px solid var(--border2); border-radius: 8px;
+    color: var(--text2); resize: none; height: 120px; outline: none; margin-bottom: 10px;
+  }
+
+  /* ── CATEGORY COLORS ── */
+  .cat-basics { background: rgba(124,110,255,0.15); color: var(--accent2); }
+  .cat-trading { background: rgba(245,166,35,0.15); color: var(--amber); }
+  .cat-derivatives { background: rgba(255,107,107,0.15); color: var(--red); }
+  .cat-investing { background: rgba(61,214,140,0.15); color: var(--green); }
+  .cat-markets { background: rgba(96,165,250,0.15); color: var(--blue); }
+  .cat-psychology { background: rgba(245,166,35,0.15); color: var(--amber); }
+  .cat-personalfinance { background: rgba(61,214,140,0.15); color: var(--green); }
+
+  @media (min-width: 600px) {
+    .app-header { padding: 20px 24px 0; }
+    .progress-block { margin: 14px 24px; }
+    .cat-scroll { padding: 4px 24px 12px; }
+    .toolbar { padding: 0 24px 12px; }
+    .util-row { padding: 0 24px 12px; }
+    .mod-list { padding: 0 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="app-header">
+  <div class="header-top">
+    <div class="logo">
+      <div class="logo-icon">Z</div>
+      <div>
+        <div class="logo-text">Varsity Tracker</div>
+        <div class="logo-sub">17 modules · 858 chapters</div>
+      </div>
+    </div>
+    <div class="streak-pill" onclick="showStreakInfo()">
+      <span class="streak-icon">🔥</span>
+      <span class="streak-val" id="streak-val">0</span>
+      <span class="streak-lbl">day streak</span>
+    </div>
+  </div>
+
+  <div class="cat-scroll" id="cat-scroll"></div>
+</div>
+
+<!-- PROGRESS BLOCK -->
+<div class="progress-block">
+  <div class="progress-top">
+    <div>
+      <div class="progress-label">Overall progress</div>
+      <div class="progress-sub" id="prog-sub">0 of 858 chapters completed</div>
+    </div>
+    <div class="progress-pct" id="prog-pct">0%</div>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-val" id="s1">0</div>
+      <div class="stat-lbl">Completed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="s2">0/17</div>
+      <div class="stat-lbl">Modules done</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="s3">858</div>
+      <div class="stat-lbl">Remaining</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" type="text" id="search-input" placeholder="Search chapters…" oninput="handleSearch(this.value)">
+  </div>
+</div>
+<div class="toolbar" style="padding-top:0">
+  <div class="filter-row">
+    <button class="filt-btn f-all active" data-f="all" onclick="setFilter('all')">All</button>
+    <button class="filt-btn f-inprog" data-f="inprog" onclick="setFilter('inprog')">In progress</button>
+    <button class="filt-btn f-done" data-f="done" onclick="setFilter('done')">Done ✓</button>
+    <button class="filt-btn f-notstarted" data-f="notstarted" onclick="setFilter('notstarted')">Not started</button>
+  </div>
+</div>
+<div class="util-row">
+  <button class="util-btn" onclick="toggleAll()" id="expand-btn">Expand all</button>
+  <button class="util-btn export-btn" onclick="openExport()">Export</button>
+  <button class="util-btn import-btn" onclick="openImport()">Import</button>
+  <button class="util-btn danger" onclick="openReset()">Reset all</button>
+</div>
+
+<!-- MODULE LIST -->
+<div class="mod-list" id="mod-list"></div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" onclick="scrollToTop()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+    Home
+  </button>
+  <button class="nav-btn" onclick="showOnlyInProgress()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+    In Progress
+  </button>
+  <button class="nav-btn" onclick="showOnlyDone()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20,6 9,17 4,12"/></svg>
+    Completed
+  </button>
+  <button class="nav-btn" onclick="openExport()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    Backup
+  </button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- RESET MODAL -->
+<div class="modal-overlay" id="reset-modal">
+  <div class="modal">
+    <div class="modal-title">Reset all progress?</div>
+    <div class="modal-text">This will clear all chapter checkmarks, notes, and your streak. This cannot be undone.</div>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="closeModal('reset-modal')">Cancel</button>
+      <button class="modal-btn confirm" onclick="doReset()">Yes, reset everything</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="modal-overlay" id="export-modal">
+  <div class="modal">
+    <div class="modal-title">Export progress</div>
+    <div class="modal-text">Copy this text and save it somewhere safe. Use it to restore your progress on another device.</div>
+    <textarea class="export-box" id="export-box" readonly onclick="this.select()"></textarea>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="closeModal('export-modal')">Close</button>
+      <button class="modal-btn primary" onclick="copyExport()">Copy to clipboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORT MODAL -->
+<div class="modal-overlay" id="import-modal">
+  <div class="modal">
+    <div class="modal-title">Import progress</div>
+    <div class="modal-text">Paste your previously exported progress data below. This will overwrite your current progress.</div>
+    <textarea class="export-box" id="import-box" placeholder="Paste your exported data here…"></textarea>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="closeModal('import-modal')">Cancel</button>
+      <button class="modal-btn primary" onclick="doImport()">Import</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MODULES = [
+  {n:1,t:"Introduction to Stock Markets",cat:"Basics",c:["The Need to Invest","Regulators, the Guardians of Capital Markets","Market Intermediaries in Stock Markets","The IPO Markets (Part 1)","The IPO Markets (Part 2)","The Stock Markets","Stock Market Index: Sensex, Nifty & How They Work","Commonly Used Jargons","The Trading Terminal","Clearing and Settlement Process","Corporate Actions and Impact on Stock Prices","Key Events and Their Impact on Markets","Getting Started","Supplementary Note – Rights, OFS, FPO","Supplementary Note – The 20 Market Depth"]},
+  {n:2,t:"Technical Analysis",cat:"Trading",c:["Background","Introducing Technical Analysis","The Chart Types","Getting Started with Candlesticks","Single Candlestick Patterns (Part 1)","Single Candlestick Patterns (Part 2)","Single Candlestick Patterns (Part 3)","Multiple Candlestick Patterns (Part 1)","Multiple Candlestick Patterns (Part 2)","Multiple Candlestick Patterns (Part 3)","The Support and Resistance","Volumes","Moving Averages","Indicators (Part 1) – RSI","Indicators (Part 2) – MACD & Bollinger Bands","The Fibonacci Retracements","The Dow Theory (Part 1)","The Dow Theory (Part 2)","The Finale – Helping You Get Started","Other Indicators","Interesting Features on TradingView","The Central Pivot Range"]},
+  {n:3,t:"Fundamental Analysis",cat:"Investing",c:["Introduction to Fundamental Analysis","Mindset of an Investor","How to Read the Annual Report of a Company","Understanding the P&L Statement (Part 1)","Understanding P&L Statement (Part 2)","Understanding Balance Sheet Statement (Part 1)","Understanding the Balance Sheet Statement (Part 2)","The Cash Flow Statement","The Financial Ratio Analysis (Part 1)","The Financial Ratio Analysis (Part 2)","The Financial Ratio Analysis (Part 3)","The Investment Due Diligence","Equity Research (Part 1)","DCF Primer","Equity Research (Part 2)","The Finale"]},
+  {n:4,t:"Futures Trading",cat:"Derivatives",c:["Background – Forwards Market","Introducing Futures Contract","The Futures Trade","Leverage & Payoff","Margin & M2M","Margin Calculator (Part 1)","Margin Calculator (Part 2)","All About Shorting","The Nifty Futures","The Futures Pricing","Hedging with Futures","Open Interest","Quick Note on Physical Settlement"]},
+  {n:5,t:"Options Theory for Professional Trading",cat:"Derivatives",c:["Call Option Basics","Basic Option Jargons","Buying a Call Option","Selling/Writing a Call Option","The Put Option Buying","The Put Option Selling","Summarizing Call & Put Options","Moneyness of an Option Contract","The Option Greeks – Delta (Part 1)","Delta (Part 2)","Delta (Part 3)","Gamma (Part 1)","Gamma (Part 2)","Theta","Volatility Basics","Volatility Calculation (Historical)","Volatility & Normal Distribution","Volatility Applications","Vega","Greek Interactions","Greek Calculator","Re-introducing Call & Put Options","Case Studies – Wrapping It All Up!","Quick Note on Physical Settlement","Options M2M and P&L Calculation"]},
+  {n:6,t:"Option Strategies",cat:"Derivatives",c:["Orientation","Bull Call Spread","Bull Put Spread","Call Ratio Back Spread","Bear Call Ladder","Synthetic Long & Arbitrage","Bear Put Spread","Bear Call Spread","Put Ratio Back Spread","The Long Straddle","The Short Straddle","The Long & Short Strangle","Max Pain & PCR Ratio","Iron Condor"]},
+  {n:7,t:"Markets and Taxation",cat:"Basics",c:["Introduction – Setting the Context","Basics of Income Tax","Classifying Your Market Activity","Taxation for Investors","Taxation for Traders","Turnover, Balance Sheet, and P&L","ITR Forms – The Finale","Foreign Stocks and Taxation"]},
+  {n:8,t:"Currency, Commodity & Govt Securities",cat:"Markets",c:["Currency Basics","Reference Rates & Impact of Events","Impact of Events (Brexit) & Interest Rate Parity","The USD INR Pair (Part 1)","The USD INR Pair (Part 2)","EUR, GBP, and JPY","Gold (Part 1)","Gold (Part 2)","Silver","Crude Oil (Part 1) – Digging the Past","Crude Oil (Part 2) – The Crude Oil Ecosystem","Crude Oil (Part 3) – The Crude Oil Contract","Copper & Aluminium","Lead & Nickel","Cardamom & Mentha Oil","Natural Gas","Commodity Options","Cross Currency Pairs","Government Securities","Electricity Derivatives"]},
+  {n:9,t:"Risk Management & Trading Psychology",cat:"Trading",c:["Orientation Note","Risk (Part 1)","Risk (Part 2) – Variance & Covariance","Risk (Part 3) – Variance & Covariance Matrix","Risk (Part 4) – Correlation Matrix & Portfolio Variance","Equity Curve","Expected Returns","Portfolio Optimization (Part 1)","Portfolio Optimization (Part 2)","Value at Risk","Position Sizing for Active Traders (Part 1)","Position Sizing for Active Traders (Part 2)","Position Sizing for Active Traders (Part 3)","Kelly's Criterion","Trading Biases (Part 1)","Trading Biases (Part 2)"]},
+  {n:10,t:"Trading Systems",cat:"Trading",c:["What to Expect?","Pair Trading Logic","PTM1 – Tracking Pairs","PTM1 – Pair Stats","PTM1 – Pre-trade Setup","PTM1 – The Density Curve","PTM1 – The Pair Trade","PTM2 – Straight Line Equation","PTM2 – Linear Regression","PTM2 – The Error Ratio","PTM2 – The ADF Test","Trade Identification","Live Example 1","Live Example 2","Calendar Spreads","Momentum Portfolios"]},
+  {n:11,t:"Personal Finance – Mutual Funds",cat:"Personal Finance",c:["Background and Orientation","Personal Finance Math (Part 1)","Personal Finance Math (Part 2)","The Retirement Problem (Part 1)","The Retirement Problem (Part 2)","Introduction to Mutual Funds","Concept of Fund & NAV","The Mutual Fund Fact-sheet","The Equity Scheme (Part 1)","Equity Scheme (Part 2)","The Debt Funds (Part 1)","The Debt Funds (Part 2)","The Debt Funds (Part 3)","The Debt Funds (Part 4)","Investing in Bonds","Index Funds","Arbitrage Funds","Measuring Mutual Fund Returns","Rolling Returns","Expense Ratio, Direct & Regular Plans","Mutual Benchmarking","Beta, SD, and Sharpe Ratio","Sortino and the Capture Ratios","How to Analyse an Equity Mutual Fund?","How to Analyze a Debt Mutual Fund?","The Mutual Fund Portfolio","Smart-beta Funds","Asset Allocation – An Introduction","Exchange-Traded Funds (ETF)","Basics of Macro Economics","Personal Finance Review (Part 1)","Personal Finance Review (Part 2)"]},
+  {n:12,t:"Innerworth – Mind over Markets",cat:"Psychology",inner:true,total:603},
+  {n:13,t:"Integrated Financial Modelling",cat:"Investing",c:["Introduction to Financial Modelling","Excel Workbook Setup","Historical Data","Assumptions (Part 1)","Assumptions (Part 2)","Revenue Model","Asset Schedule (Part 1)","Asset Schedule (Part 2)","Debt Schedule","Reserves Schedule (Part 1)","Reserves Schedule (Part 2)","Projections","Cash Flow Statement","Valuation (Part 1) – Overview","Valuation (Part 2) – FCFF & FCFE","Valuation (Part 3) – Risk Premium & Tax Shield","WACC and Terminal Growth","Discounted Cash Flow Analysis (DCF)"]},
+  {n:14,t:"Personal Finance – Insurance",cat:"Personal Finance",c:["Introduction","Perverse Incentives","The Nudge","Skin in the Game","Dunning-Kruger Effect","A Mighty Defence","No Free Lunch","Gimmick or Not (Part 1)","Gimmick or Not (Part 2)"]},
+  {n:15,t:"Sector Analysis",cat:"Investing",c:["Sector Analysis Overview","Cement","Insurance (Part 1)","Insurance (Part 2)","Information Technology","Automobiles (Part 1)","Automobiles (Part 2)","Banking (Part 1)","Banking (Part 2)","Steel (Part 1)","Steel (Part 2)","Hotels (Part 1)","Hotels (Part 2)","Retail (Part 1)","Retail (Part 2)"]},
+  {n:16,t:"Social Stock Exchanges (SSEs)",cat:"Markets",c:["Social Stock Exchanges – An Introduction","Who Can Raise Funds on SSE?","Modes of Raising Funds (Part 1) – ZCZP","Modes of Raising Funds (Part 2)"]},
+  {n:17,t:"NPS: National Pension System",cat:"Personal Finance",c:["Introduction to NPS","NPS vs. Other Retirement Plans","Investment Options in NPS","NPS: Exit & Withdrawals","NPS Tier II Account","NPS Tax Rules & Benefits","NPS Structure, Fees & How to Open an Account","NPS Vatsalya","Corporate NPS"]}
+];
+
+const CATS = ["All", ...new Set(MODULES.map(m => m.cat))];
+const CAT_CSS = {Basics:'cat-basics',Trading:'cat-trading',Derivatives:'cat-derivatives',Investing:'cat-investing',Markets:'cat-markets',Psychology:'cat-psychology','Personal Finance':'cat-personalfinance'};
+
+let state = {}, notes = {}, innerVal = 0;
+let streak = 0, lastDate = '';
+let filter = 'all', catFilter = 'All', search = '', allExpanded = false;
+let openNotes = {};
+let expanded = {};
+
+const SK = 'vt_state', NK = 'vt_notes', IK = 'vt_inner', STK = 'vt_streak';
+
+function loadData() {
+  try { state = JSON.parse(localStorage.getItem(SK) || '{}'); } catch(e) { state = {}; }
+  try { notes = JSON.parse(localStorage.getItem(NK) || '{}'); } catch(e) { notes = {}; }
+  innerVal = parseInt(localStorage.getItem(IK) || '0');
+  try { const s = JSON.parse(localStorage.getItem(STK) || '{}'); streak = s.streak || 0; lastDate = s.lastDate || ''; } catch(e) {}
+}
+
+function saveData() {
+  localStorage.setItem(SK, JSON.stringify(state));
+  bumpStreak();
+}
+function saveNotes() { localStorage.setItem(NK, JSON.stringify(notes)); }
+function saveInner() { localStorage.setItem(IK, ''+innerVal); bumpStreak(); }
+
+function bumpStreak() {
+  const today = new Date().toDateString();
+  if (lastDate === today) return;
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  if (lastDate === yesterday) streak++; else streak = 1;
+  lastDate = today;
+  localStorage.setItem(STK, JSON.stringify({ streak, lastDate }));
+  document.getElementById('streak-val').textContent = streak;
+}
+
+function mStats(m) {
+  if (m.inner) return { done: innerVal, total: m.total };
+  const done = m.c.filter((_, i) => state[m.n + '_' + i]).length;
+  return { done, total: m.c.length };
+}
+
+function totals() {
+  let done = innerVal, total = 603;
+  MODULES.forEach(m => {
+    if (!m.inner) m.c.forEach((_, i) => { total++; if (state[m.n + '_' + i]) done++; });
+  });
+  const mDone = MODULES.filter(m => { const s = mStats(m); return s.done === s.total; }).length;
+  return { done, total, mDone };
+}
+
+function pctColor(p) {
+  if (p === 100) return '#3dd68c';
+  if (p >= 50) return '#7c6eff';
+  if (p > 0) return '#f5a623';
+  return '#5a5a7a';
+}
+
+function setFilter(f) {
+  filter = f;
+  document.querySelectorAll('.filt-btn').forEach(b => b.classList.toggle('active', b.dataset.f === f));
+  render();
+}
+
+function setCat(c) {
+  catFilter = c;
+  document.querySelectorAll('.cat-tab').forEach(b => b.classList.toggle('active', b.dataset.c === c));
+  render();
+}
+
+function handleSearch(v) {
+  search = v.toLowerCase().trim();
+  render();
+}
+
+function toggleAll() {
+  allExpanded = !allExpanded;
+  MODULES.forEach(m => { expanded[m.n] = allExpanded; });
+  document.getElementById('expand-btn').textContent = allExpanded ? 'Collapse all' : 'Expand all';
+  render();
+}
+
+function toggleMod(n) {
+  expanded[n] = !expanded[n];
+  render();
+}
+
+function toggleChapter(n, i) {
+  state[n + '_' + i] = !state[n + '_' + i];
+  saveData();
+  render();
+  showToast(state[n + '_' + i] ? '✓ Chapter marked done' : 'Chapter unmarked');
+}
+
+function markAll(n, val) {
+  const m = MODULES.find(x => x.n === n);
+  if (!m || m.inner) return;
+  m.c.forEach((_, i) => { state[n + '_' + i] = val; });
+  saveData();
+  render();
+  showToast(val ? `✓ All ${m.c.length} chapters marked done` : 'Module cleared');
+}
+
+function toggleNote(e, n) {
+  e.stopPropagation();
+  openNotes[n] = !openNotes[n];
+  if (!expanded[n]) { expanded[n] = true; }
+  render();
+  if (openNotes[n]) setTimeout(() => { const ta = document.getElementById('nta-' + n); if (ta) ta.focus(); }, 50);
+}
+
+function saveNote(n) {
+  const ta = document.getElementById('nta-' + n);
+  if (ta) { notes[n] = ta.value; saveNotes(); render(); showToast('Note saved'); }
+}
+
+function matchFilter(m) {
+  const s = mStats(m);
+  if (catFilter !== 'All' && m.cat !== catFilter) return false;
+  if (filter === 'done' && s.done !== s.total) return false;
+  if (filter === 'notstarted' && s.done !== 0) return false;
+  if (filter === 'inprog' && !(s.done > 0 && s.done < s.total)) return false;
+  if (search) {
+    const inTitle = m.t.toLowerCase().includes(search);
+    const inCh = !m.inner && m.c.some(c => c.toLowerCase().includes(search));
+    if (!inTitle && !inCh) return false;
+  }
+  return true;
+}
+
+function render() {
+  const t = totals();
+  const pct = Math.round(t.done / t.total * 100);
+
+  document.getElementById('streak-val').textContent = streak;
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-sub').textContent = t.done + ' of ' + t.total + ' chapters completed';
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('s1').textContent = t.done;
+  document.getElementById('s2').textContent = t.mDone + '/17';
+  document.getElementById('s3').textContent = t.total - t.done;
+
+  // Cat tabs
+  document.getElementById('cat-scroll').innerHTML = CATS.map(c =>
+    `<button class="cat-tab${catFilter === c ? ' active' : ''}" data-c="${c}" onclick="setCat('${c}')">${c}</button>`
+  ).join('');
+
+  const vis = MODULES.filter(matchFilter);
+  if (!vis.length) {
+    document.getElementById('mod-list').innerHTML = '<div class="empty-state">No modules match your filters.</div>';
+    return;
+  }
+
+  document.getElementById('mod-list').innerHTML = vis.map(m => {
+    const s = mStats(m);
+    const p = s.total > 0 ? Math.round(s.done / s.total * 100) : 0;
+    const isExp = expanded[m.n];
+    const numCls = s.done === s.total ? 'done' : s.done > 0 ? 'partial' : '';
+    const catCss = CAT_CSS[m.cat] || 'cat-basics';
+    const hasNote = !!(notes[m.n] && notes[m.n].trim());
+    const noteOpen = openNotes[m.n];
+
+    let bodyHtml = '';
+    if (isExp) {
+      if (m.inner) {
+        const ip = Math.round(innerVal / m.total * 100);
+        bodyHtml = `
+          <div class="inner-area">
+            <div class="slider-label">
+              <span>Articles read</span>
+              <span class="slider-val" id="iv-${m.n}">${innerVal} / 603</span>
+            </div>
+            <input type="range" min="0" max="603" value="${innerVal}" step="1"
+              oninput="innerVal=parseInt(this.value);saveInner();document.getElementById('iv-${m.n}').textContent=this.value+' / 603';document.getElementById('ipf-${m.n}').style.width=Math.round(this.value/603*100)+'%'">
+            <div class="inner-prog-bar"><div class="inner-prog-fill" id="ipf-${m.n}" style="width:${ip}%"></div></div>
+            <div class="inner-note-txt">603 newsletters on trading psychology originally published by Marketwise (2002–2007). Drag the slider to log your reading progress.</div>
+          </div>`;
+      } else {
+        const noteSection = `
+          <div class="note-area${noteOpen ? ' open' : ''}" id="na-${m.n}">
+            <textarea class="note-textarea" id="nta-${m.n}" placeholder="Add notes for this module… (key concepts, formulas, takeaways, resources)">${notes[m.n] || ''}</textarea>
+            <button class="note-save-btn" onclick="saveNote(${m.n})">Save note</button>
+          </div>`;
+
+        const chapters = m.c.map((ch, i) => {
+          const isDone = !!state[m.n + '_' + i];
+          const hide = search && !ch.toLowerCase().includes(search) && !m.t.toLowerCase().includes(search) ? ' hidden' : '';
+          return `<div class="chapter-item${hide}" onclick="toggleChapter(${m.n},${i})">
+            <div class="ch-checkbox${isDone ? ' done' : ''}"><span class="ch-check-icon">✓</span></div>
+            <span class="ch-num">${i + 1}</span>
+            <span class="ch-name${isDone ? ' done' : ''}">${ch}</span>
+          </div>`;
+        }).join('');
+
+        bodyHtml = `
+          <div class="mod-actions">
+            <button class="act-btn" onclick="markAll(${m.n},true)">Mark all done</button>
+            <button class="act-btn" onclick="markAll(${m.n},false)">Clear all</button>
+            <span class="mod-done-count">${s.done}/${s.total} done</span>
+          </div>
+          ${noteSection}
+          <div class="chapter-list">${chapters}</div>`;
+      }
+    }
+
+    return `<div class="mod-card${isExp ? ' expanded' : ''}">
+      <div class="mod-header" onclick="toggleMod(${m.n})">
+        <div class="mod-num ${numCls}">${m.n}</div>
+        <div class="mod-info">
+          <div class="mod-title">${m.t}</div>
+          <div class="mod-meta">
+            <span class="mod-count">${s.done}/${s.total}</span>
+            <div class="mod-minibar"><div class="mod-minifill" style="width:${p}%"></div></div>
+            <span class="cat-badge ${catCss}">${m.cat}</span>
+          </div>
+        </div>
+        <div class="mod-right">
+          <button class="note-btn${hasNote ? ' has-note' : ''}" onclick="toggleNote(event,${m.n})" title="${hasNote ? 'View note' : 'Add note'}">✎</button>
+          <span class="mod-pct" style="color:${pctColor(p)}">${p}%</span>
+          <span class="chevron${isExp ? ' open' : ''}">▼</span>
+        </div>
+      </div>
+      ${isExp ? `<div class="mod-body open">${bodyHtml}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ── TOAST
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ── MODALS
+function openReset() { document.getElementById('reset-modal').classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function doReset() {
+  state = {}; notes = {}; innerVal = 0; streak = 0; lastDate = '';
+  expanded = {}; openNotes = {};
+  localStorage.removeItem(SK); localStorage.removeItem(NK);
+  localStorage.removeItem(IK); localStorage.removeItem(STK);
+  closeModal('reset-modal'); render(); showToast('All progress reset');
+}
+
+function openExport() {
+  const data = { state, notes, innerVal, streak, lastDate, exportedAt: new Date().toISOString() };
+  document.getElementById('export-box').value = JSON.stringify(data);
+  document.getElementById('export-modal').classList.add('open');
+}
+function copyExport() {
+  const box = document.getElementById('export-box');
+  box.select(); document.execCommand('copy');
+  showToast('Copied to clipboard!');
+}
+function openImport() { document.getElementById('import-modal').classList.add('open'); }
+function doImport() {
+  try {
+    const raw = document.getElementById('import-box').value.trim();
+    const d = JSON.parse(raw);
+    if (d.state) state = d.state;
+    if (d.notes) notes = d.notes;
+    if (typeof d.innerVal === 'number') innerVal = d.innerVal;
+    if (typeof d.streak === 'number') { streak = d.streak; lastDate = d.lastDate || ''; }
+    saveData(); saveNotes(); saveInner();
+    localStorage.setItem(STK, JSON.stringify({ streak, lastDate }));
+    closeModal('import-modal');
+    render(); showToast('Progress imported successfully!');
+  } catch(e) { showToast('Invalid data – please try again'); }
+}
+
+// ── NAV HELPERS
+function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function showOnlyInProgress() { setFilter(filter === 'inprog' ? 'all' : 'inprog'); }
+function showOnlyDone() { setFilter(filter === 'done' ? 'all' : 'done'); }
+function showStreakInfo() { showToast('🔥 ' + streak + '-day streak! Keep going!'); }
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ── INIT
+loadData();
+render();
+</script>
+</body>
+</html>
